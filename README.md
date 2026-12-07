@@ -1,36 +1,209 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Travel Guide
 
-## Getting Started
+IMDb tarzı bir gezi rehberi. Fareyle döndürülen 3D dünyada bir ülkeye tıklıyorsun, şehrini seçiyorsun (ya da aramaya ülke veya şehir adı yazıyorsun). Uygulama o şehrin **tarihi yerlerini, kafelerini ve barlarını** puanlarıyla sıralı gösteriyor. İşletmelerde açılış/kapanış saatleri ve "şu an açık mı?" bilgisi de var.
 
-First, run the development server:
+Türkçe ve İngilizce arayüz (`/tr`, `/en`). TR seçiliyken özel isimler dışında her şey Türkçedir; Türkçe Vikipedi maddesi olmayan yerlerin özetleri projedeki yerel bir modelle çevrilir.
+
+Hesap açan kullanıcı:
+- ülke ve şehirleri **Gittim / Gitmek istiyorum** diye işaretler; dünyada gittiği ülkeler yeşil, gitmek istedikleri turuncu görünür (şehir işareti ülkesini de boyar, "Gittim" önceliklidir). Liste ve istatistikler "Gezi haritam" sayfasındadır.
+- yer sayfalarındaki **Plana ekle** ile birden fazla gezi planı oluşturur; planda her durağa tarih, saat, süre ve not verir. Plan, o saatte kapalı olan ya da başka durakla çakışan yerleri uyarır.
+
+## Kurulum
+
+Gerekenler: Node.js 20+, [Docker Desktop](https://www.docker.com/products/docker-desktop/).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run build:flags         # bayrak SVG'lerini public/flags altına kopyalar
+npm run db:up               # Docker Desktop açıkken: PostgreSQL + PostGIS konteynerini başlatır
+npm run dev                 # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Hız için önerilir (bir kez, sonra ayda bir):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run osm:import          # dünyanın OSM verisini yerel veritabanına alır (~2,5 saat, arka planda çalışabilir)
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+İsteğe bağlı:
 
-## Learn More
+```bash
+npm run db:migrate-sqlite   # eski data/travel.db'deki önbellek ve oyları Postgres'e bir kez taşır
+npm run model:download      # çeviri modelini önceden indirir (~870 MB, data/models); yapılmazsa ilk çeviride iner
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Veritabanı (Docker)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Docker Desktop yalnızca konteynerleri çalıştıran programdır; veritabanı onun içindeki PostgreSQL + PostGIS konteyneridir: `travel-guide-db`, imaj `postgis/postgis:17-3.5`, port `5432` (yalnızca bu bilgisayardan erişilir).
+- Veri, **`travel_guide_pgdata`** adlı Docker volume'unda durur. Konteyner durdurulsa, silinse ya da `docker compose down` yapılsa bile kullanıcılar, işaretler, planlar ve önbellek kaybolmaz. Volume'u silen tek komut `docker compose down -v`'dir; onu kullanma.
+- `npm run db:down` konteyneri durdurur, `npm run db:logs` günlüğü gösterir.
+- Kullanıcı adı, şifre, port: `.env` dosyasında `POSTGRES_*` ve `DATABASE_URL` (bkz. `.env.example`).
+- Yedek: `npm run db:backup` → `backups/travel_guide-YYYYMMDD-HHMM.dump`. Geri yükleme: `npm run db:restore -- backups/<dosya>.dump`. Yalnızca Docker gerekir. OSM verisi yedeğe girmez (yeniden üretilebilir, 2–3 GB).
+- Uygulama, süresi dolmuş oturumları ve 90 günden eski önbellek kayıtlarını günde bir kendiliğinden siler.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Docker kapalıyken sayfalar açılır, ancak veritabanı gerektiren her şey hata verir. Sunucu günlüğünde "Veritabanına bağlanılamadı … Docker Desktop açık mı?" yazar; `/api/health` 503 döner.
 
-## Deploy on Vercel
+### Şema değişiklikleri (migration'lar)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Tablolar [src/db/migrations](src/db/migrations) altındaki numaralı dosyalarla kurulur. Uygulama açılırken bekleyen migration'lar sırayla, her biri kendi transaction'ında uygulanır; birden fazla sunucu aynı anda açılsa da çakışmaz (advisory lock). Yayına alırken yeni sürümü başlatmadan önce `npm run db:migrate` da çalıştırılabilir.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Kurallar:
+- Şemayı değiştirmek için yeni bir dosya ekle (`0003_…ts`) ve [index.ts](src/db/migrations/index.ts)'deki listeye yaz. Ayrıca `src/db/schema.ts`'i güncelle.
+- **Uygulanmış bir migration'ı asla değiştirme.** Uygulama bunu checksum'dan anlar ve açılmaz.
+- Yayındaki veriyi koruyacak biçimde yaz: yeni sütunlara `DEFAULT` ver, bir şeyi silmeden önce veriyi taşı.
+
+## Hızlı yerel veri (OSM)
+
+Ortak Overpass sunucuları çoğu zaman dolu ya da bozuk; çalışan tek sunucu bir şehir sorgusunu ~40 sn'de yanıtlıyor. Bu yüzden uygulamanın kullandığı yerler (kafe, bar, pub, tarihi yer, müze, turistik yer) yerel veritabanına alınır. Şehir listeleri ve yer sayfaları buradan milisaniyeler içinde gelir.
+
+```bash
+npm run osm:import
+```
+
+Ne yapar (tamamen Docker içinde, [scripts/osm/import.sh](scripts/osm/import.sh)):
+1. En yeni dünya dosyasını (`planet-YYMMDD.osm.pbf`, ~96 GB) birden fazla aynadan paralel indirir ve md5 ile doğrular. Yarıda kalırsa komutu tekrar çalıştır; kaldığı yerden devam eder.
+2. `osmium` ile yalnızca gereken yerleri ayıklar ve ham dosyayı siler (`OSM_KEEP_SOURCE=1` verilirse silmez).
+3. Sonucu `osm_places` tablosuna yükler (~2–3 GB, konum indeksiyle). Yükleme bitene kadar uygulama eski veriyle çalışmaya devam eder; yeni veri tek adımda devreye girer.
+
+- Süre: bu bilgisayarda ilk sefer ~2,5–3 saat (indirme + ayıklama). Geçici disk ihtiyacı ~100 GB (`travel_guide_osm` volume'u), kalıcı ~2–3 GB.
+- **Bilgisayar uykuya geçerse işlem durur.** Windows'ta içe aktarma sürerken ikinci bir terminalde `npm run keep-awake` çalıştır: güç ayarlarını değiştirmeden, yalnızca içe aktarma sürdükçe uykuyu engeller. Uyku olsa da komutu tekrar çalıştırmak yeter; indirme kaldığı yerden devam eder.
+- İçe aktarma yapılmamışsa ya da sürerken uygulama eskisi gibi Overpass'la çalışır. Bitince şehir sayfasının altında "OpenStreetMap verisi: <tarih>" yazar.
+- Güncel kalması için ayda bir tekrar çalıştır (açılış saatleri, yeni kafeler).
+- `npm run osm:test` küçük Monaco dosyasıyla hattı dener; uygulamanın verisine dokunmaz.
+- Yerel veri varken `npm run warm` gerekmez.
+
+`data/cities.json` ve `public/data/countries.geojson` depoda hazır gelir. Bunları yeniden üretmek için:
+
+```bash
+mkdir data-raw && cd data-raw
+curl -LO https://download.geonames.org/export/dump/cities15000.zip && unzip cities15000.zip
+curl -L -o countries.geojson https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson
+cd .. && npm run build:data
+npm run build:city-names    # şehirlerin Türkçe adları (Wikidata) → data/city-names-tr.json
+```
+
+## Veri kaynakları
+
+| Ne | Kaynak | Not |
+|---|---|---|
+| Yerler, adres, telefon, web sitesi, **açılış saatleri** | OpenStreetMap: dünya dosyası (`npm run osm:import`), yoksa Overpass API | Ücretsiz, anahtar gerekmez |
+| Şehir listesi ve saat dilimleri | GeoNames `cities15000` | Nüfusu 15 binin üzerindeki ~32 bin şehir |
+| Küçük yerleşimler için arama | Nominatim (OSM) | Yerel listede bulunamayan yerler için |
+| **Wiki Skoru**, fotoğraf, özet | Wikipedia + Wikidata | |
+| Şehirlerin Türkçe adları | Wikidata (GeoNames kimliği, P1566) | `npm run build:city-names` ile bir kez çekilir |
+| **Kullanıcı Puanı**, hesaplar, işaretler, planlar | Bu sitenin kendi veritabanı (PostgreSQL) | |
+| Özet çevirisi | NLLB-200 (Meta), `Xenova/nllb-200-distilled-600M` | Yerelde çalışır, dış servise gitmez |
+| Ülke sınırları | Natural Earth 1:110m | |
+
+## Puanlar
+
+- **Wiki Skoru (0–10):** Wikipedia'daki son 60 günlük sayfa görüntülenmesi (%70) ve maddenin kaç dilde olduğu (%30), ikisi de logaritmik ölçekte. Wikidata kaydında koordinat yoksa (ör. OSM'de bir türbeye padişahın kendi kaydı bağlanmışsa) skor verilmez.
+- **Kullanıcı Puanı (1–10):** Ziyaretçilerin oylarının ortalaması. Hesap gerekmez: girişsiz oylar cihaz başına bir tanedir (httpOnly çerez), girişliyken oy hesaba bağlanır. Tekrar oy verilirse eski oy güncellenir.
+- **Gezi Puanı (Travel Score):** Sıralamada kullanılır. IMDb'nin Bayes formülü: `B = v/(v+m)·R + m/(v+m)·C`. Burada `m = 5`, `C` ise yerin Wiki skoru ya da kategori ortalamasıdır. Az oyda Wiki skoru, çok oyda kullanıcı puanı belirleyici olur.
+
+Sabitler [src/lib/scoring.ts](src/lib/scoring.ts) içinde.
+
+## Yapı
+
+```
+src/app/[locale]/                 sayfalar: dünya, şehir, yer, login/register, account, plans
+src/app/api/                      cities, search, geocode, places, place, ratings,
+                                  auth/*, me/places, trips/**, translate/summary
+src/lib/auth.ts, password.ts      oturum (httpOnly çerez, DB'de token hash'i), scrypt şifre
+src/lib/user-places.ts            gittim / gitmek istiyorum işaretleri
+src/lib/travel-map.ts             işaretlerden ülke renkleri ve istatistik
+src/lib/trips.ts                  gezi planları; hours.ts → checkVisit (o saatte açık mı)
+src/lib/translate.ts              yerel çeviri (worker: scripts/translate-worker.mjs)
+src/components/GlobeView.tsx      3D dünya (react-globe.gl)
+src/lib/osm-local.ts              yerel OSM verisinden şehir listesi ve yer (osm_places)
+src/lib/osm-elements.ts           OSM öğesi → yer çevirisi, ilk 150'yi seçme (yerel ve Overpass ortak)
+src/lib/overpass.ts               yedek: Overpass sorguları, sağlık kaydına göre sunucu seçimi
+scripts/osm/                      içe aktarma hattı (import.sh, load.sql); docker/osm-tools araç imajı
+src/lib/jobs.ts                   şehir verisini arka planda toplayan işler
+src/lib/countries.ts              ülke listesi ve araması
+src/lib/wiki.ts                   Wikidata/Wikipedia toplu sorgular
+src/lib/hours.ts                  opening_hours yorumlama, şehrin saat dilimine göre
+src/lib/scoring.ts                puan formülleri
+src/db/                           PostgreSQL bağlantısı, şema, migration'lar (migrations/), migrate.ts
+src/app/api/health                sağlık kontrolü (veritabanı, migration sürümü, OSM verisinin tarihi)
+```
+
+### Yerel veri yokken: OSM sunucuları yoğunsa ne olur?
+
+- **Sayfa hiç beklemez.** Şehrin verisi önbellekte yoksa sayfa hemen açılır, veri arka planda toplanır ve liste hazır olunca kendiliğinden görünür. Kullanıcı başka sayfaya geçse de toplama işi devam eder.
+- **Çökük sunucu atlanır.** Hata veren Overpass sunucusu 5 dakika boyunca denenmez. En son çalışan ve en hızlı yanıt veren sunucu önce denenir. Bu sağlık kaydı veritabanında tutulduğu için yeniden başlatmada kaybolmaz.
+- **Yedek istek:** bir sunucu 10 saniyede yanıt vermezse sıradaki de paralel denenir, ilk gelen yanıt kullanılır.
+- **Önbellek:** liste 7 gün taze sayılır. Sonrasında eski liste hemen gösterilir ve arkada tazelenir. Sunucular çökükse 60 güne kadar eski veri gösterilebilir.
+
+Popüler şehirleri önceden hazırlamak için, uygulama çalışırken başka bir terminalde:
+
+```bash
+npm run warm -- --country TR --top 10
+npm run warm -- --country FR,IT,ES --top 5 --categories historic,cafe
+```
+
+## Ortam değişkenleri (isteğe bağlı)
+
+`.env.example` dosyasını `.env.local` adıyla kopyala, istediğin satırları doldur ve sunucuyu yeniden başlat. `.env.local` git'e girmez.
+
+**`HTTP_USER_AGENT` nedir?** Uygulama Wikipedia'ya ve OpenStreetMap'e her istekte "ben kimim" diye bir kimlik gönderir. Bu servisler, sorun olursa sana ulaşabilmek için içinde bir iletişim bilgisi ister.
+
+**Neden önemli:** Wikimedia'nın 2026 kurallarına göre iletişim bilgisi (e-posta ya da web adresi) olmayan istemciye **dakikada 10 istek**, iletişim bilgili olana **dakikada 200 istek** izni var. Uygulama bu sınırlara kendisi uyar (istekleri sıraya koyar, "yavaşla" yanıtında bekler). Ama iletişim bilgisi yoksa yeni bir şehrin Wiki puanlarının gelmesi bir dakikayı bulabilir. Yayında mutlaka ayarla. Örnek:
+
+```
+HTTP_USER_AGENT=TravelGuide/1.0 (https://siteadresin.com; ornek@mail.com)
+```
+
+| Değişken | Varsayılan | Açıklama |
+|---|---|---|
+| `OVERPASS_URLS` | 4 ortak sunucu | Virgülle ayrılmış Overpass adresleri. Yoğun kullanımda kendi sunucunu ver. |
+| `NOMINATIM_URL` | `https://nominatim.openstreetmap.org` | |
+| `HTTP_USER_AGENT` | genel bir uygulama adı | Wikimedia ve OSM, iletişim bilgisi içeren bir User-Agent ister (ör. `TravelGuide/1.0 (https://siteadresin.com)`). Yayına almadan önce ayarla. |
+| `DATABASE_URL` | geliştirmede `postgres://travel:travel@localhost:5432/travel_guide` | **Üretimde zorunlu.** SSL için sonuna `?sslmode=verify-full` ekle (sağlayıcı öyle diyorsa `require`). |
+| `DATABASE_POOL_MAX` | `10` | Sunucu başına en fazla veritabanı bağlantısı. Sağlayıcının bağlantı sınırına göre ayarla. |
+| `ALLOW_DEFAULT_DATABASE` | — | `1` yazılırsa üretim modunda da varsayılan yerel adres kabul edilir (yalnızca yerelde `next start` denemesi için). |
+| `OSM_DATABASE_URL` | Docker'daki Postgres | `npm run osm:import` başka bir veritabanına (ör. yayındakine) yüklesin. Konteynerden bilgisayardaki bir veritabanına `host.docker.internal` ile ulaşılır. |
+| `OSM_KEEP_SOURCE` | `0` | `1`: 96 GB'lık ham dünya dosyası içe aktarmadan sonra silinmez. |
+| `OSM_SOURCE_URL` | en yeni dünya dosyası | Başka bir `.osm.pbf` (ör. yalnızca bir ülke, Geofabrik). |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` / `POSTGRES_PORT` | `travel` / `travel` / `travel_guide` / `5432` | docker-compose bunları `.env`'den okur (`.env.local`'den değil) |
+| `TRANSLATION` | açık | `off` yazılırsa yerel çeviri kapanır; Wikidata'nın kısa Türkçe tanımı ve özgün metne bağlantı gösterilir |
+| `TRANSLATION_MODEL` | `Xenova/nllb-200-distilled-600M` | |
+
+## Testler
+
+```bash
+npm test
+```
+
+> Windows notu: Vitest, proje yolu küçük harfli sürücüyle (`c:\...`) açıldığında modülleri iki kez yükleyip "Cannot read properties of undefined (reading 'config')" hatası veriyor. Terminali `C:\projects\travel_guide` (büyük `C:`) yolundan aç.
+
+## Bilinen sınırlamalar
+
+- OSM'deki her işletmenin `opening_hours` etiketi yok. Etiket yoksa "Saat bilgisi yok" yazar.
+- Kafe ve barların çoğunun Wikipedia maddesi yok. Bunların sıralaması zamanla kullanıcı oylarıyla oluşur; o zamana kadar OSM veri zenginliğine göre sıralanırlar.
+- `opening_hours` kütüphanesinde Türkiye gibi bazı ülkelerin resmi tatil takvimi yok. Bu ülkelerde `PH` (tatil) kuralları yok sayılır, haftalık saatler yine gösterilir.
+- Çeviri CPU'da çalışır: uzun bir özet yaklaşık 1 dakika sürer (sunucu açıldıktan sonraki ilk çeviride model yüklemesi için +15 sn). Sayfa beklemez; çeviri hazır olunca kendiliğinden görünür ve önbelleğe yazılır.
+- OSM'deki serbest metinli saat notları çevrilmez; "Teknik değer" bölümünde olduğu gibi görünür.
+- Şifre sıfırlama yok (e-posta gönderimi kurulu değil).
+- Yerel veri yokken ortak Overpass sunucuları sık sık aşırı yüklenir. Bir şehir ilk kez açıldığında verinin gelmesi bir iki dakikayı bulabilir (sayfa yine de hemen açılır). Sonraki açılışlar önbellekten anında gelir. `npm run osm:import` bu sorunu ortadan kaldırır.
+- Yerel veride, OSM'de alan değil "site" ilişkisi olarak girilmiş bazı çok binalı yerler (ör. birkaç binaya yayılan müzeler) yer almaz; osmium bu tür ilişkilerin konumunu çıkarmıyor.
+- Yerel veri, içe aktarıldığı günkü haliyle kalır; ayda bir `npm run osm:import` ile tazelenir.
+- Bir şehrin yeni açılan listesinde Wiki puanları ilk açılışta gecikebilir (iletişim bilgili `HTTP_USER_AGENT` ile birkaç saniye, onsuz bir dakikaya kadar); sayfa kendiliğinden güncellenir.
+
+## Yayına alma
+
+Gerekenler:
+- **PostgreSQL 15+ ve PostGIS eklentisi.** Uyanlar: Supabase, Neon, AWS RDS, Google Cloud SQL, DigitalOcean Managed PostgreSQL ya da kendi sunucunda bu projedeki `docker-compose.yml`.
+- **Depolama:** yerel OSM verisiyle ~3–4 GB. Ücretsiz katmanlar (~0,5 GB) yetmez.
+- Node.js 20+ çalıştırabilen bir sunucu. Çeviri modeli için ~1,5 GB RAM; çeviri istemiyorsan `TRANSLATION=off`.
+
+Adımlar:
+1. Ortam değişkenleri: `DATABASE_URL` (SSL ile), `HTTP_USER_AGENT` (iletişim bilgili), gerekirse `DATABASE_POOL_MAX`. Varsayılan `travel/travel` şifresini yayında **kullanma**.
+2. `npm ci && npm run build`, ardından `DATABASE_URL=... npm run db:migrate` (uygulama açılışta da yapar, ama hatayı yeni sürüm açılmadan görmek daha iyidir).
+3. OSM verisi: bilgisayarında `OSM_DATABASE_URL=<yayındaki adres> npm run osm:import` ile doğrudan yayındaki veritabanına yükle. Ayda bir tekrarla.
+4. `npm start`. Barındırma servisinin sağlık kontrolünü `/api/health` adresine bağla.
+5. Düzenli yedek: sağlayıcının otomatik yedeğini aç ya da `DATABASE_URL=... npm run db:backup`.
+
+## Lisans / atıf
+
+Veriler: © OpenStreetMap katkıcıları (ODbL), GeoNames (CC BY 4.0), Wikipedia/Wikidata (CC BY-SA), Natural Earth (public domain). Dünya dokuları: NASA Blue Marble (three-globe örnekleri). Bayraklar: country-flag-icons (MIT).

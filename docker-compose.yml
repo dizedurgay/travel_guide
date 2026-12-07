@@ -1,0 +1,54 @@
+# Travel Guide veritabanı: PostgreSQL + PostGIS
+# Başlat: npm run db:up   ·   Durdur: npm run db:down   (veri volume'de kalır)
+# Yerel OSM verisi: npm run osm:import  (osm-import servisi; "osm" profilinde, db:up ile başlamaz)
+name: travel-guide
+
+services:
+  db:
+    image: postgis/postgis:17-3.5
+    container_name: travel-guide-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-travel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-travel}
+      POSTGRES_DB: ${POSTGRES_DB:-travel_guide}
+    ports:
+      # Yalnızca bu bilgisayardan erişilir (ağdaki diğer cihazlara kapalı)
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # OSM dünya verisini indirir, gereken yerleri ayıklar ve osm_places tablosuna yükler (scripts/osm/import.sh)
+  osm-import:
+    build: ./docker/osm-tools
+    image: travel-guide-osm-tools
+    profiles: ["osm"]
+    # Durdurulunca indirme ilerlemesini kaydedebilsin
+    stop_grace_period: 1m
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Başka bir veritabanına (ör. yayındaki) yüklemek için OSM_DATABASE_URL ver
+      DATABASE_URL: ${OSM_DATABASE_URL:-postgres://${POSTGRES_USER:-travel}:${POSTGRES_PASSWORD:-travel}@db:5432/${POSTGRES_DB:-travel_guide}}
+      OSM_SOURCE_URL: ${OSM_SOURCE_URL:-}
+      OSM_KEEP_SOURCE: ${OSM_KEEP_SOURCE:-0}
+      HTTP_USER_AGENT: ${HTTP_USER_AGENT:-}
+    volumes:
+      - osmdata:/data
+      - ./scripts/osm:/scripts:ro
+    command: ["bash", "/scripts/import.sh"]
+
+volumes:
+  # Kalıcı, adlandırılmış volume'ler: konteyner silinse de veriler kalır.
+  # "docker compose down -v" volume'leri de siler — bunu kullanma.
+  pgdata:
+    name: travel_guide_pgdata
+  # İndirilen/ayıklanan OSM dosyaları (geçici; içe aktarma bitince ham dosya silinir)
+  osmdata:
+    name: travel_guide_osm

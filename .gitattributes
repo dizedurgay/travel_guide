@@ -1,0 +1,2 @@
+# Docker içinde çalışan kabuk betikleri Windows'ta da LF satır sonuyla kalmalı
+*.sh text eol=lf
