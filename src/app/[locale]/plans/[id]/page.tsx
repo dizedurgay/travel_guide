@@ -35,7 +35,7 @@ export default async function TripPage({ params }: { params: Promise<Params> }) 
   };
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
-      <Link href="/plans" className="no-print mb-4 inline-flex items-center gap-1.5 text-sm text-muted hover:text-accent">
+      <Link href="/plans" className="no-print mb-4 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-accent md:min-h-0">
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
           <path d="M15 18l-6-6 6-6" />
         </svg>

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { promptInstall, useCanInstall } from "@/lib/install";
 import { useSession } from "./SessionProvider";
 
 function BagIcon() {
@@ -17,6 +18,8 @@ function BagIcon() {
 /** Header'ın sağındaki giriş düğmesi / kullanıcı menüsü ve plan rozeti */
 export function UserMenu() {
   const t = useTranslations("nav");
+  const tPwa = useTranslations("pwa");
+  const canInstall = useCanInstall();
   const { user, tripItems, refresh } = useSession();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -38,14 +41,15 @@ export function UserMenu() {
 
   useEffect(() => setOpen(false), [pathname]);
 
-  if (user === undefined) return <div className="h-9 w-9 shrink-0 animate-pulse rounded-full bg-panel-2" aria-hidden />;
+  if (user === undefined) return <div className="h-11 w-11 shrink-0 animate-pulse rounded-full bg-panel-2 md:h-9 md:w-9" aria-hidden />;
 
   if (!user) {
     const onAuthPage = pathname === "/login" || pathname === "/register";
     return (
       <Link
         href={onAuthPage ? "/login" : `/login?next=${encodeURIComponent(pathname)}`}
-        className="flex shrink-0 items-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-sm font-bold text-accent-ink hover:brightness-110"
+        aria-label={t("login")}
+        className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-accent px-3 py-2 text-sm font-bold text-accent-ink hover:brightness-110 md:min-h-0 md:min-w-0"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
           <circle cx="12" cy="8" r="4" />
@@ -70,7 +74,7 @@ export function UserMenu() {
     <div className="flex shrink-0 items-center gap-2">
       <Link
         href="/plans"
-        className="relative grid h-9 w-9 place-items-center rounded-lg border border-line text-muted hover:text-white"
+        className="relative grid h-11 w-11 place-items-center rounded-lg border border-line text-muted hover:text-white md:h-9 md:w-9"
         aria-label={t("planBadge", { count: tripItems })}
         title={t("plans")}
       >
@@ -88,31 +92,44 @@ export function UserMenu() {
           aria-haspopup="menu"
           aria-expanded={open}
           aria-label={t("userMenu")}
-          className="grid h-9 w-9 place-items-center rounded-full bg-accent text-sm font-extrabold text-accent-ink hover:brightness-110"
+          className="grid h-11 w-11 place-items-center rounded-full bg-accent text-sm font-extrabold text-accent-ink hover:brightness-110 md:h-9 md:w-9"
         >
           {initial}
         </button>
         {open && (
           <div
             role="menu"
-            className="absolute right-0 top-11 z-50 w-56 overflow-hidden rounded-xl border border-line bg-panel shadow-2xl"
+            className="absolute right-0 top-13 z-50 w-56 md:top-11 overflow-hidden rounded-xl border border-line bg-panel shadow-2xl"
           >
             <div className="border-b border-line px-4 py-3">
               {user.name && <div className="truncate text-sm font-bold">{user.name}</div>}
               <div className="truncate text-xs text-muted">{user.email}</div>
             </div>
-            <Link role="menuitem" href="/account" className="block px-4 py-2.5 text-sm hover:bg-panel-2">
+            <Link role="menuitem" href="/account" className="block px-4 py-3 text-sm hover:bg-panel-2 md:py-2.5">
               {t("account")}
             </Link>
-            <Link role="menuitem" href="/plans" className="flex items-center justify-between px-4 py-2.5 text-sm hover:bg-panel-2">
+            <Link role="menuitem" href="/plans" className="flex items-center justify-between px-4 py-3 text-sm hover:bg-panel-2 md:py-2.5">
               {t("plans")}
               {tripItems > 0 && <span className="text-xs text-muted">{tripItems}</span>}
             </Link>
+            {canInstall && (
+              <button
+                role="menuitem"
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  void promptInstall();
+                }}
+                className="block w-full px-4 py-3 text-left text-sm hover:bg-panel-2 md:py-2.5"
+              >
+                {tPwa("installMenu")}
+              </button>
+            )}
             <button
               role="menuitem"
               type="button"
               onClick={logout}
-              className="block w-full border-t border-line px-4 py-2.5 text-left text-sm text-muted hover:bg-panel-2 hover:text-white"
+              className="block w-full border-t border-line px-4 py-3 text-left md:py-2.5 text-sm text-muted hover:bg-panel-2 hover:text-white"
             >
               {t("logout")}
             </button>

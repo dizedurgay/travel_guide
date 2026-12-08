@@ -80,11 +80,12 @@ export function HoursBadge({ raw, ctx }: { raw?: string; ctx: HoursContext }) {
   const info = useHours(raw, ctx);
   const next = useNextLabel(info);
   const stateLabel = useStateLabel();
-  if (!info) return <span className="inline-block h-4 w-16 animate-pulse rounded bg-panel-2" />;
-  if (info.status !== "ok") return <span className="text-xs text-muted">{t("noInfo")}</span>;
+  // Durum tarayıcıda hesaplanır; yer ayrılmazsa iki satır sonradan gelip listeyi kaydırır
+  if (!info) return <span className="flex min-h-[29px] items-start"><span className="mt-0.5 h-3 w-16 animate-pulse rounded bg-panel-2" /></span>;
+  if (info.status !== "ok") return <span className="block min-h-[29px] text-xs text-muted">{t("noInfo")}</span>;
   const st = stateLabel(info);
   return (
-    <span className="flex flex-col leading-tight">
+    <span className="flex min-h-[29px] flex-col leading-tight">
       <span className={`text-xs font-semibold ${st.text}`}>{st.label}</span>
       {next && <span className="text-[11px] text-muted">{next}</span>}
     </span>
@@ -164,7 +165,7 @@ function Technical({ raw, note }: { raw: string; note?: string }) {
   const t = useTranslations("hours");
   return (
     <details className="mt-2 text-[11px] text-muted">
-      <summary className="cursor-pointer select-none hover:text-white">{t("technical")}</summary>
+      <summary className="-my-3.5 cursor-pointer select-none py-3.5 hover:text-white md:my-0 md:py-0">{t("technical")}</summary>
       <code className="mt-1.5 block break-words rounded bg-panel-2 px-2 py-1 text-[#c9cfd9]">{raw}</code>
       {note && <p className="mt-1.5">{t("osmNote", { note })}</p>}
     </details>

@@ -1,7 +1,14 @@
 import "server-only";
 import fs from "node:fs";
 import path from "node:path";
-import { buildCountryIndex, searchCountryIndex, type CountryEntry, type CountryIndex } from "./country-search";
+import {
+  buildCountryIndex,
+  listCountryEntries,
+  searchCountryIndex,
+  type CountryEntry,
+  type CountryIndex,
+  type CountryListItem,
+} from "./country-search";
 import { citiesByCountry, countryCodes } from "./geonames";
 
 type Feature = { properties: { iso: string | null; en: string; tr: string; lat: number; lng: number } };
@@ -41,6 +48,11 @@ function load() {
 
 export function searchCountries(query: string, lang: "tr" | "en", limit = 3) {
   return searchCountryIndex(load().index, query, lang, limit);
+}
+
+/** Şehri olan tüm ülkeler (~240), dilin alfabesine göre; mobil görünümdeki liste için */
+export function listCountries(lang: "tr" | "en"): CountryListItem[] {
+  return listCountryEntries([...load().entries.values()], lang);
 }
 
 export function getCountry(iso: string): CountryEntry | null {

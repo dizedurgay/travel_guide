@@ -504,5 +504,28 @@
     "historic": "Tarihi yer",
     "cafe": "Kafe",
     "bar": "Bar"
+  },
+  "pwa": {
+    "offlineTitle": "Çevrimdışısınız",
+    "offlineBody": "İnternet bağlantısı yok. Daha önce açtığın şehir ve yer sayfaları çevrimdışı da açılır.",
+    "retry": "Tekrar dene",
+    "goHome": "Ana sayfa",
+    "savedPages": "Çevrimdışı açılabilen sayfalar",
+    "noSavedPages": "Henüz kaydedilmiş sayfa yok. İnternet varken açtığın şehir ve yer sayfaları burada görünür.",
+    "installTitle": "Travel Guide'ı ana ekrana ekle",
+    "installBody": "Uygulama gibi tam ekran açılır; baktığın sayfalar internetsiz de görünür.",
+    "install": "Ekle",
+    "later": "Şimdi değil",
+    "iosHint": "Safari'de Paylaş düğmesine, sonra \"Ana Ekrana Ekle\"ye dokun.",
+    "installMenu": "Uygulamayı yükle",
+    "close": "Kapat"
+  },
+  "mobile": {
+    "intro": "Bir ülke seç ya da şehir ara.",
+    "countries": "Ülkeler",
+    "filter": "Listede ülke ara",
+    "noMatch": "Eşleşen ülke yok.",
+    "show3d": "3D dünyayı göster",
+    "showList": "Hafif görünüme dön"
   }
 }

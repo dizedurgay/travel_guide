@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@/i18n/navigation";
 import { evaluateHours } from "@/lib/hours";
+import { imageCors } from "@/lib/images";
 import type { Category, City, RankedPlace } from "@/lib/types";
 import { CategoryIcon } from "./CategoryIcon";
 import { HoursBadge } from "./Hours";
@@ -68,12 +69,12 @@ export function PlaceTable({ places, city, category }: { places: RankedPlace[]; 
         <span className="text-sm text-muted">{t("places", { count: rows.length })}</span>
         <div className="flex flex-wrap items-center gap-4">
           {hasHours && (
-            <label className="flex cursor-pointer items-center gap-2 text-sm">
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm md:min-h-0">
               <input
                 type="checkbox"
                 checked={openOnly}
                 onChange={(e) => setOpenOnly(e.target.checked)}
-                className="h-4 w-4 accent-[#f5c518]"
+                className="h-5 w-5 accent-[#f5c518] md:h-4 md:w-4"
               />
               {t("openOnly")}
             </label>
@@ -83,7 +84,7 @@ export function PlaceTable({ places, city, category }: { places: RankedPlace[]; 
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
-              className="rounded-lg border border-line bg-panel px-2 py-1.5 text-sm outline-none focus:border-accent"
+              className="min-h-11 rounded-lg border border-line bg-panel px-2 py-1.5 text-base outline-none focus:border-accent md:min-h-0 md:text-sm"
             >
               {(["combined", "user", "wiki", "name"] as const).map((k) => (
                 <option key={k} value={k}>
@@ -110,7 +111,7 @@ export function PlaceTable({ places, city, category }: { places: RankedPlace[]; 
                 <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-md bg-panel-2 sm:h-20 sm:w-14">
                   {p.thumb ? (
                     // Wikipedia küçük resimleri farklı alan adlarından gelebildiği için düz <img>
-                    <img src={p.thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
+                    <img src={p.thumb} alt="" loading="lazy" crossOrigin={imageCors(p.thumb)} className="h-full w-full object-cover" />
                   ) : (
                     <div className="grid h-full w-full place-items-center text-muted">
                       <CategoryIcon category={category} className="h-6 w-6" />
@@ -118,7 +119,7 @@ export function PlaceTable({ places, city, category }: { places: RankedPlace[]; 
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate font-semibold group-hover:text-accent">{name}</h3>
+                  <h2 className="truncate font-semibold group-hover:text-accent">{name}</h2>
                   <p className="truncate text-xs text-muted">
                     {kindLabel(p.kind, p.category)}
                     {cuisineLabel(p.cuisine) && ` · ${cuisineLabel(p.cuisine)}`}

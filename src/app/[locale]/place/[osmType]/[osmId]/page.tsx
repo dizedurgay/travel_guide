@@ -13,6 +13,7 @@ import { ScoreBadge } from "@/components/ScoreBadge";
 import { CuisineLabel, CuisineRow, KindLabel } from "@/components/KindLabel";
 import { AddToTrip } from "@/components/AddToTrip";
 import { MachineTranslation, TranslatedSummary } from "@/components/TranslatedSummary";
+import { imageCors } from "@/lib/images";
 import { localName } from "@/lib/names";
 
 type Params = { locale: string; osmType: string; osmId: string };
@@ -84,7 +85,7 @@ export default async function PlacePage({
         {city && (
           <Link
             href={{ pathname: `/city/${city.id}`, query: { cat: place.category } }}
-            className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted hover:text-accent"
+            className="mb-5 inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-accent md:min-h-0"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M15 18l-6-6 6-6" />
@@ -97,7 +98,7 @@ export default async function PlacePage({
         <section className="flex flex-col gap-6 sm:flex-row">
           <div className="relative aspect-[3/4] w-full shrink-0 overflow-hidden rounded-2xl border border-line bg-panel sm:w-56">
             {image ? (
-              <img src={image} alt={name} className="h-full w-full object-cover" />
+              <img src={image} alt={name} fetchPriority="high" crossOrigin={imageCors(image)} className="h-full w-full object-cover" />
             ) : (
               <div className="grid h-full w-full place-items-center text-muted">
                 <CategoryIcon category={place.category} className="h-16 w-16" />
@@ -148,7 +149,7 @@ export default async function PlacePage({
                   href={summary.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 inline-block text-sm font-semibold text-accent hover:underline"
+                  className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline md:inline-block md:min-h-0"
                 >
                   {t("readMore")} ↗
                 </a>
@@ -168,7 +169,7 @@ export default async function PlacePage({
                     href={summary.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 inline-block text-sm font-semibold text-accent hover:underline"
+                    className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-accent hover:underline md:inline-block md:min-h-0"
                   >
                     {t("readMoreEn")} ↗
                   </a>
@@ -190,14 +191,14 @@ export default async function PlacePage({
                 {place.address && <Row label={t("address")}>{place.address}</Row>}
                 {website && (
                   <Row label={t("website")}>
-                    <a href={website.href} target="_blank" rel="noopener noreferrer nofollow" className="text-accent hover:underline">
+                    <a href={website.href} target="_blank" rel="noopener noreferrer nofollow" className="-my-3 inline-block py-3 text-accent hover:underline md:my-0 md:py-0">
                       {website.host.replace(/^www\./, "")}
                     </a>
                   </Row>
                 )}
                 {place.phone && (
                   <Row label={t("phone")}>
-                    <a href={`tel:${place.phone.split(";")[0].replace(/\s/g, "")}`} className="hover:underline">
+                    <a href={`tel:${place.phone.split(";")[0].replace(/\s/g, "")}`} className="-my-3 inline-block py-3 hover:underline md:my-0 md:py-0">
                       {place.phone.split(";")[0]}
                     </a>
                   </Row>
@@ -210,12 +211,12 @@ export default async function PlacePage({
             <section className="rounded-2xl border border-line bg-panel p-5">
               <h2 className="mb-3 text-lg font-bold">{t("map")}</h2>
               <MiniMapLazy lat={place.lat} lng={place.lng} />
-              <div className="mt-3 flex flex-wrap gap-4 text-sm">
+              <div className="mt-3 flex flex-wrap gap-x-4 text-sm md:gap-4">
                 <a
                   href={`https://www.openstreetmap.org/${place.osmType}/${place.osmId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-accent hover:underline"
+                  className="inline-flex min-h-11 items-center text-accent hover:underline md:inline md:min-h-0"
                 >
                   {t("openInOsm")} ↗
                 </a>
@@ -223,7 +224,7 @@ export default async function PlacePage({
                   href={`https://www.openstreetmap.org/directions?to=${place.lat}%2C${place.lng}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-accent hover:underline"
+                  className="inline-flex min-h-11 items-center text-accent hover:underline md:inline md:min-h-0"
                 >
                   {t("directions")} ↗
                 </a>

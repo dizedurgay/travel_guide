@@ -112,7 +112,7 @@ export function TripList({ initial }: { initial: TripSummary[] }) {
                   </button>
                 </form>
               ) : (
-                <Link href={`/plans/${trip.id}`} className="text-lg font-bold hover:text-accent">
+                <Link href={`/plans/${trip.id}`} className="-my-2 inline-block py-2 text-lg font-bold hover:text-accent md:my-0 md:py-0">
                   {trip.name}
                 </Link>
               )}
@@ -128,7 +128,7 @@ export function TripList({ initial }: { initial: TripSummary[] }) {
                 {t("items", { count: trip.itemCount })} · {t("scheduled", { count: trip.scheduledCount })}
               </p>
               <div className="mt-4 flex items-center gap-3 border-t border-line pt-3 text-xs">
-                <Link href={`/plans/${trip.id}`} className="font-bold text-accent hover:underline">
+                <Link href={`/plans/${trip.id}`} className="-my-3.5 py-3.5 font-bold text-accent hover:underline md:my-0 md:py-0">
                   {t("open")}
                 </Link>
                 <button
@@ -137,11 +137,11 @@ export function TripList({ initial }: { initial: TripSummary[] }) {
                     setEditing(trip.id);
                     setEditName(trip.name);
                   }}
-                  className="text-muted hover:text-white"
+                  className="-my-3.5 py-3.5 text-muted hover:text-white md:my-0 md:py-0"
                 >
                   {t("rename")}
                 </button>
-                <button type="button" onClick={() => remove(trip)} className="ml-auto text-muted hover:text-closed">
+                <button type="button" onClick={() => remove(trip)} className="-my-3.5 ml-auto min-w-11 py-3.5 text-right text-muted hover:text-closed md:my-0 md:min-w-0 md:py-0">
                   {t("delete")}
                 </button>
               </div>

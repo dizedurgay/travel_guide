@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { buildCountryIndex, searchCountryIndex, type CountryEntry } from "@/lib/country-search";
+import {
+  buildCountryIndex,
+  filterCountryList,
+  listCountryEntries,
+  searchCountryIndex,
+  type CountryEntry,
+} from "@/lib/country-search";
 
 const tr = new Intl.DisplayNames(["tr"], { type: "region" });
 const en = new Intl.DisplayNames(["en"], { type: "region" });
@@ -45,4 +51,29 @@ describe("ülke araması", () => {
     expect(searchCountryIndex(index, "germany", "tr")[0].name).toBe("Almanya");
   });
   it("tek harf aramaz", () => expect(isoOf("t")).toEqual([]));
+});
+
+describe("mobil ülke listesi", () => {
+  const entries = [entry("TR", ["Turkey"]), entry("CN"), entry("CL"), entry("DE"), entry("US"), entry("OM"), entry("AT")];
+  it("dilin alfabesine göre sıralı (TR: Çin, Şili'den önce; Avusturya'dan sonra)", () => {
+    expect(listCountryEntries(entries, "tr").map((c) => c.name)).toEqual([
+      "Almanya",
+      "Amerika Birleşik Devletleri",
+      "Avusturya",
+      "Çin",
+      "Şili",
+      "Türkiye",
+      "Umman",
+    ]);
+    expect(listCountryEntries(entries, "en").map((c) => c.iso)).toEqual(["AT", "CL", "CN", "DE", "OM", "TR", "US"]);
+  });
+  it("süzme: aksansız, diğer dildeki ad, eski ad ve ISO kodu", () => {
+    const list = listCountryEntries(entries, "tr");
+    const isos = (q: string) => filterCountryList(list, q).map((c) => c.iso);
+    expect(isos("cin")).toEqual(["CN"]);
+    expect(isos("germany")).toEqual(["DE"]);
+    expect(isos("turkey")).toEqual(["TR"]);
+    expect(isos("US")).toContain("US");
+    expect(isos("")).toHaveLength(entries.length);
+  });
 });

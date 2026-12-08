@@ -77,7 +77,7 @@ export function RatingWidget({ placeId, initial }: Props) {
               onMouseEnter={() => setHover(n)}
               onFocus={() => setHover(n)}
               onClick={() => send(n)}
-              className="p-0.5 text-sky-400 transition hover:scale-110 disabled:opacity-50"
+              className="grid h-11 w-8 place-items-center text-sky-400 transition hover:scale-110 disabled:opacity-50 sm:h-auto sm:w-auto sm:p-0.5"
             >
               <svg viewBox="0 0 24 24" className="h-6 w-6 sm:h-7 sm:w-7">
                 <path
@@ -97,7 +97,7 @@ export function RatingWidget({ placeId, initial }: Props) {
           {status === "limited" && <span className="text-closed">{t("rateLimited")}</span>}
           {status === "idle" && !mine && t("rateHint")}
           {mine != null && status !== "saving" && (
-            <button onClick={() => send(null)} className="ml-2 underline hover:text-white">
+            <button onClick={() => send(null)} className="-my-3.5 ml-2 inline-block py-3.5 underline hover:text-white md:my-0 md:py-0">
               {t("removeRating")}
             </button>
           )}

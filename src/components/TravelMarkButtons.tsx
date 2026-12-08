@@ -47,7 +47,7 @@ export function TravelMarkButtons({ kind, refId, preview, size = "md", className
   }
 
   const pad = size === "sm" ? "px-2.5 py-1 text-xs" : "px-3 py-1.5 text-sm";
-  const base = `inline-flex items-center gap-1.5 rounded-full border font-semibold transition ${pad}`;
+  const base = `inline-flex min-h-11 items-center gap-1.5 rounded-full border font-semibold transition md:min-h-0 ${pad}`;
 
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>

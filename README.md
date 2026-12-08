@@ -119,6 +119,8 @@ src/lib/travel-map.ts             işaretlerden ülke renkleri ve istatistik
 src/lib/trips.ts                  gezi planları; hours.ts → checkVisit (o saatte açık mı)
 src/lib/translate.ts              yerel çeviri (worker: scripts/translate-worker.mjs)
 src/components/GlobeView.tsx      3D dünya (react-globe.gl)
+src/components/MobileExplorer.tsx telefonda 3D dünya yerine ülke listesi
+public/sw.js                      service worker (çevrimdışı sayfalar); src/lib/manifest.ts, install.ts
 src/lib/osm-local.ts              yerel OSM verisinden şehir listesi ve yer (osm_places)
 src/lib/osm-elements.ts           OSM öğesi → yer çevirisi, ilk 150'yi seçme (yerel ve Overpass ortak)
 src/lib/overpass.ts               yedek: Overpass sorguları, sağlık kaydına göre sunucu seçimi
@@ -172,6 +174,27 @@ HTTP_USER_AGENT=TravelGuide/1.0 (https://siteadresin.com; ornek@mail.com)
 | `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` / `POSTGRES_PORT` | `travel` / `travel` / `travel_guide` / `5432`                       | docker-compose bunları `.env`'den okur (`.env.local`'den değil)                                                                                           |
 | `TRANSLATION`                                                           | açık                                                                | `off` yazılırsa yerel çeviri kapanır; Wikidata'nın kısa Türkçe tanımı ve özgün metne bağlantı gösterilir                                                  |
 | `TRANSLATION_MODEL`                                                     | `Xenova/nllb-200-distilled-600M`                                    |                                                                                                                                                           |
+
+## Telefonda uygulama (PWA)
+
+Site yüklenebilir bir web uygulamasıdır. Telefonda "Ana ekrana ekle" ile ikonu olan, tam ekran açılan bir uygulama gibi çalışır; ayrı bir mağaza uygulaması yoktur.
+
+- **Manifest:** `/{tr,en}/manifest.webmanifest` ([src/lib/manifest.ts](src/lib/manifest.ts)). İki dil tek uygulamadır (`id: "/"`), açılış sayfası dile göre değişir. Manifest, ikon ve Apple etiketleri [layout](src/app/[locale]/layout.tsx) içinde doğrudan `<head>`'e yazılır: Next, dinamik sayfalarda (şehir, yer) metadata'yı akışla `<body>`'ye koyuyor ve Chrome manifesti yalnızca `<head>`'de arıyor.
+- **İkonlar:** `public/icons/` (192, 512, maskable 512, Apple 180). Logo değişirse `node scripts/make-icons.mjs` ile yeniden üretilir.
+- **Service worker:** elle yazılmış [public/sw.js](public/sw.js), ek paket yok; yalnızca üretim derlemesinde kaydolur (`npm run dev`'de kaydolmaz, eski kaydı siler).
+
+  | İstek | Ne olur |
+  |---|---|
+  | `/api/*`, POST/PUT/DELETE (giriş, oy, plan) | hiç önbelleğe alınmaz |
+  | `/_next/static/*` (adı hash'li) | önce önbellek |
+  | bayraklar, ikonlar, `/data`, dokular | önbellekten gösterilir, arkada tazelenir |
+  | ana sayfa, şehir ve yer sayfaları | önce ağ (4 sn); olmazsa önbellekteki kopya; o da yoksa çevrimdışı sayfası. Son 60 sayfa saklanır. |
+  | hesap, planlar, giriş | önce ağ, saklanmaz; çevrimdışıysa çevrimdışı sayfası |
+
+  Çevrimdışı sayfası (`/{tr,en}/offline`) önbellekteki şehir ve yer sayfalarını listeler. Kurulumda önceden alınan dosyaların listesi değişirse `PRECACHE_VERSION` bir artırılır; eski önbellekler yeni sürüm etkinleşince silinir.
+- **Hafif görünüm:** telefonda (768 px altı) 3D dünya yerine aranabilir ülke listesi açılır; three.js, dokular ve ülke poligonları hiç indirilmez. Liste sayfanın HTML'inde gelir, çevrimdışı da açılır. "3D dünyayı göster" seçimi cihazda hatırlanır.
+- **"Ana ekrana ekle" önerisi:** Chrome, Edge ve Android'de alt bildirim tarayıcının yükleme penceresini açar; iPhone ve iPad'de Paylaş menüsü talimatı gösterilir. "Şimdi değil" 30 gün hatırlanır; giriş yapmış kullanıcının menüsünde "Uygulamayı yükle" maddesi de vardır.
+- **Dokunmatik boyutlar:** telefonda düğme ve bağlantılar en az 44×44 px; masaüstü boyutları `md:` ile aynı kalır.
 
 ## Testler
 

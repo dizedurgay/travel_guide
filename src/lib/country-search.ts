@@ -21,6 +21,28 @@ export type CountrySearchResult = {
   lng: number;
 };
 
+/** Mobil görünümdeki ülke listesi satırı; keys: süzmede kullanılan (aksansız, küçük harf) adlar */
+export type CountryListItem = { iso: string; name: string; keys: string[] };
+
+/** Tüm ülkeler, o dilin alfabesine göre (TR'de Ç, C'den sonra; Ö, O'dan sonra gelir) */
+export function listCountryEntries(entries: CountryEntry[], lang: "tr" | "en"): CountryListItem[] {
+  const collator = new Intl.Collator(lang);
+  return entries
+    .map((e) => ({
+      iso: e.iso,
+      name: e.names[lang],
+      keys: [...new Set([e.names.tr, e.names.en, ...(e.aliases ?? []), e.iso].map(fold))],
+    }))
+    .sort((a, b) => collator.compare(a.name, b.name));
+}
+
+/** Listede süzme: adın (ya da diğer dildeki adın) herhangi bir yerinde geçen ya da ISO kodu */
+export function filterCountryList(items: CountryListItem[], query: string): CountryListItem[] {
+  const q = fold(query);
+  if (!q) return items;
+  return items.filter((i) => i.keys.some((k) => k.includes(q)));
+}
+
 export function buildCountryIndex(entries: CountryEntry[]): CountryIndex {
   return entries.map((entry) => {
     const keys = [...new Set([entry.names.tr, entry.names.en, ...(entry.aliases ?? [])].map(fold))];

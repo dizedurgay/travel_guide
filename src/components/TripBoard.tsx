@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { localName } from "@/lib/names";
 import type { TripItemView, TripView, VisitCheck } from "@/lib/trip-types";
 import { CategoryIcon } from "./CategoryIcon";
+import { imageCors } from "@/lib/images";
 import { useSession } from "./SessionProvider";
 import { formatDay } from "./TripList";
 import { useKindLabel } from "./useKindLabel";
@@ -69,7 +70,7 @@ export function TripBoard({ initial }: { initial: TripView }) {
         <button
           type="button"
           onClick={() => window.print()}
-          className="rounded-lg border border-line px-3 py-2 text-sm font-semibold text-muted hover:text-white"
+          className="min-h-11 rounded-lg border border-line px-3 py-2 text-sm font-semibold text-muted hover:text-white md:min-h-0"
         >
           {t("print")}
         </button>
@@ -160,7 +161,7 @@ function ItemCard({
       <div className="flex gap-3">
         <div className="h-16 w-12 shrink-0 overflow-hidden rounded-md bg-panel-2">
           {s.thumb ? (
-            <img src={s.thumb} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <img src={s.thumb} alt="" loading="lazy" crossOrigin={imageCors(s.thumb)} className="h-full w-full object-cover" />
           ) : (
             <div className="grid h-full w-full place-items-center text-muted">
               <CategoryIcon category={s.category} className="h-5 w-5" />
@@ -169,7 +170,7 @@ function ItemCard({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">
-            <Link href={`/place/${s.osmType}/${s.osmId}`} className="min-w-0 flex-1 truncate font-semibold hover:text-accent">
+            <Link href={`/place/${s.osmType}/${s.osmId}`} className="-my-2.5 min-w-0 flex-1 truncate py-2.5 font-semibold hover:text-accent md:my-0 md:py-0">
               {timeline && item.startTime && <span className="mr-2 tabular-nums text-accent">{item.startTime}</span>}
               {name}
             </Link>
@@ -178,7 +179,7 @@ function ItemCard({
               onClick={() => onRemove(item.id)}
               aria-label={`${t("remove")}: ${name}`}
               title={t("remove")}
-              className="no-print shrink-0 rounded p-1 text-muted hover:bg-panel-2 hover:text-closed"
+              className="no-print -m-2.5 grid h-11 w-11 shrink-0 place-items-center rounded text-muted hover:bg-panel-2 hover:text-closed md:m-0 md:h-auto md:w-auto md:p-1"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
                 <path d="M6 6l12 12M18 6 6 18" />

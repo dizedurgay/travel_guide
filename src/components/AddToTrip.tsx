@@ -104,7 +104,7 @@ export function AddToTrip({ placeId, cityName }: { placeId: string; cityName: st
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => (user ? setOpen((o) => !o) : goLogin({ [OPEN_PARAM]: "1" }))}
-        className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition disabled:opacity-50 ${
+        className={`inline-flex min-h-11 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-bold transition md:min-h-0 disabled:opacity-50 ${
           count ? "border border-accent text-accent hover:bg-accent/10" : "bg-accent text-accent-ink hover:brightness-110"
         }`}
       >
@@ -127,7 +127,7 @@ export function AddToTrip({ placeId, cityName }: { placeId: string; cityName: st
             <ul className="scrollbar-thin max-h-60 overflow-y-auto">
               {trips.map((trip) => (
                 <li key={trip.id}>
-                  <label className="flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-panel-2">
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 py-2 hover:bg-panel-2 md:min-h-0">
                     <input
                       type="checkbox"
                       checked={inTrips.has(trip.id)}
@@ -164,7 +164,7 @@ export function AddToTrip({ placeId, cityName }: { placeId: string; cityName: st
             </div>
           </form>
           {error && <p className="mt-2 text-xs text-closed">{error}</p>}
-          <Link href="/plans" className="mt-3 block text-center text-xs font-semibold text-accent hover:underline">
+          <Link href="/plans" className="mt-1 block py-3.5 text-center text-xs font-semibold text-accent hover:underline md:mt-3 md:py-0">
             {t("title")} →
           </Link>
         </div>

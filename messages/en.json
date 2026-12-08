@@ -504,5 +504,28 @@
     "historic": "Historic site",
     "cafe": "Café",
     "bar": "Bar"
+  },
+  "pwa": {
+    "offlineTitle": "You're offline",
+    "offlineBody": "There's no internet connection. City and place pages you opened before still open offline.",
+    "retry": "Try again",
+    "goHome": "Home",
+    "savedPages": "Pages available offline",
+    "noSavedPages": "No saved pages yet. City and place pages you open while online will appear here.",
+    "installTitle": "Add Travel Guide to your home screen",
+    "installBody": "Opens full screen like an app; pages you've viewed work without internet.",
+    "install": "Install",
+    "later": "Not now",
+    "iosHint": "In Safari, tap the Share button, then \"Add to Home Screen\".",
+    "installMenu": "Install app",
+    "close": "Close"
+  },
+  "mobile": {
+    "intro": "Pick a country or search for a city.",
+    "countries": "Countries",
+    "filter": "Filter countries",
+    "noMatch": "No matching country.",
+    "show3d": "Show the 3D globe",
+    "showList": "Back to the light view"
   }
 }

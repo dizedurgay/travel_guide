@@ -78,7 +78,7 @@ export default async function CityPage({
               href={{ pathname: `/city/${city.id}`, query: { cat: c } }}
               scroll={false}
               aria-current={c === category ? "page" : undefined}
-              className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-2.5 text-sm font-semibold transition ${
+              className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 py-3 text-sm font-semibold transition md:py-2.5 ${
                 c === category ? "bg-accent text-accent-ink" : "text-muted hover:bg-panel-2 hover:text-white"
               }`}
             >

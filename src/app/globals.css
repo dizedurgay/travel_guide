@@ -9,7 +9,7 @@
   --color-accent: #f5c518;
   --color-accent-ink: #1a1400;
   --color-open: #22c55e;
-  --color-closed: #ef4444;
+  --color-closed: #f87171; /* koyu zeminde en az 4,5:1 karşıtlık */
   --color-visited: #22c55e;
   --color-wish: #f97316;
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -59,6 +59,11 @@ body {
   color: #fff;
   outline: none;
   color-scheme: dark;
+  /* Telefonda 44 px dokunma alanı; 16 px yazı iOS'un odakta yakınlaştırmasını önler */
+  @media (max-width: 767px) {
+    min-height: 2.75rem;
+    font-size: 1rem;
+  }
   &:focus {
     border-color: var(--color-accent);
   }
@@ -79,5 +84,14 @@ body {
     background: #fff !important;
     color: #000 !important;
     border-color: #ccc !important;
+  }
+}
+
+/* Telefonda harita yakınlaştırma düğmeleri 44 px (Leaflet varsayılanı 30 px) */
+@media (max-width: 767px) {
+  .leaflet-container.leaflet-touch .leaflet-bar a {
+    width: 44px;
+    height: 44px;
+    line-height: 44px;
   }
 }

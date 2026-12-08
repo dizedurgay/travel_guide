@@ -98,7 +98,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       </form>
       <p className="mt-6 text-center text-sm text-muted">
         {t(mode === "login" ? "noAccount" : "haveAccount")}{" "}
-        <Link href={otherHref} className="font-semibold text-accent hover:underline">
+        <Link href={otherHref} className="-my-3 inline-block py-3 font-semibold text-accent hover:underline md:my-0 md:py-0">
           {t(mode === "login" ? "toRegister" : "toLogin")}
         </Link>
       </p>

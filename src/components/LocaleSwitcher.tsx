@@ -29,7 +29,7 @@ export function LocaleSwitcher() {
             const qs = search.toString();
             start(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { locale: l }));
           }}
-          className={`rounded-md px-2.5 py-1.5 uppercase transition ${
+          className={`min-h-11 min-w-11 rounded-md px-2.5 py-1.5 uppercase transition md:min-h-0 md:min-w-0 ${
             l === locale ? "bg-accent text-accent-ink" : "text-muted hover:text-white"
           }`}
         >

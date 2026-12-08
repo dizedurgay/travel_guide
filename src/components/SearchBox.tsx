@@ -138,7 +138,7 @@ export function SearchBox() {
         role="combobox"
         aria-expanded={showPanel}
         aria-controls="city-search-results"
-        className="h-10 w-full rounded-lg border border-line bg-panel pl-9 pr-3 text-sm outline-none transition placeholder:text-muted focus:border-accent"
+        className="h-11 w-full rounded-lg border border-line bg-panel pl-9 pr-3 text-base outline-none md:h-10 md:text-sm transition placeholder:text-muted focus:border-accent"
       />
       {showPanel && (
         <div

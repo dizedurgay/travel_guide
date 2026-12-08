@@ -82,7 +82,7 @@ export function AccountView() {
                 type="button"
                 aria-selected={tab === s}
                 onClick={() => setTab(s)}
-                className={`flex-1 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                className={`flex-1 rounded-lg px-4 py-3 text-sm font-semibold transition md:py-2 ${
                   tab === s ? (s === "visited" ? "bg-visited text-black" : "bg-wish text-black") : "text-muted hover:text-white"
                 }`}
               >
@@ -101,7 +101,7 @@ export function AccountView() {
                 <li key={g.country} className="rounded-2xl border border-line bg-panel p-4">
                   <div className="flex flex-wrap items-center gap-3">
                     <Flag iso={g.country} className="h-5 w-7" />
-                    <Link href={`/?country=${g.country}`} className="text-lg font-bold hover:text-accent">
+                    <Link href={`/?country=${g.country}`} className="-my-2 inline-block py-2 text-lg font-bold hover:text-accent md:my-0 md:py-0">
                       {g.label}
                     </Link>
                     {g.cities.length > 0 && <span className="text-xs text-muted">{t("cityCount", { count: g.cities.length })}</span>}
@@ -125,7 +125,7 @@ export function AccountView() {
                     <ul className="mt-3 divide-y divide-line border-t border-line">
                       {g.cities.map((c) => (
                         <li key={c.ref} className="flex flex-wrap items-center gap-2 py-2">
-                          <Link href={`/city/${c.ref}`} className="min-w-0 flex-1 truncate font-medium hover:text-accent">
+                          <Link href={`/city/${c.ref}`} className="-my-2.5 min-w-0 flex-1 truncate py-2.5 font-medium hover:text-accent md:my-0 md:py-0">
                             {name(c)}
                           </Link>
                           <MarkActions
@@ -168,7 +168,7 @@ export function AccountView() {
               {tm("wish")}
             </span>
           </div>
-          <Link href="/plans" className="mt-2 text-center text-sm font-semibold text-accent hover:underline">
+          <Link href="/plans" className="py-3 text-center text-sm font-semibold text-accent hover:underline md:mt-2 md:py-0">
             {t("plansLink")} →
           </Link>
         </aside>
@@ -192,10 +192,10 @@ function MarkActions({
 }) {
   return (
     <div className={`flex items-center gap-2 text-xs ${className}`}>
-      <button type="button" onClick={onMove} className="rounded-full border border-line px-2.5 py-1 text-muted hover:text-white">
+      <button type="button" onClick={onMove} className="min-h-11 rounded-full border border-line px-2.5 py-1 text-muted hover:text-white md:min-h-0">
         {moveLabel}
       </button>
-      <button type="button" onClick={onRemove} className="rounded-full px-2 py-1 text-muted hover:text-closed">
+      <button type="button" onClick={onRemove} className="min-h-11 rounded-full px-2 py-1 text-muted hover:text-closed md:min-h-0">
         {removeLabel}
       </button>
     </div>

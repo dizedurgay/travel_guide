@@ -10,7 +10,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ink/85 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
-        <Link href="/" className="flex shrink-0 items-center gap-2 font-extrabold tracking-tight">
+        <Link href="/" aria-label={t("brand")} className="-m-1.5 flex shrink-0 items-center gap-2 p-1.5 font-extrabold tracking-tight md:m-0 md:p-0">
           <span className="grid h-8 w-8 place-items-center rounded-md bg-accent text-accent-ink" aria-hidden>
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2">
               <circle cx="12" cy="12" r="9" />
